@@ -5,8 +5,9 @@ using MethodBoundaryAspect.Fody.Attributes;
 namespace Dawn.Common;
 
 [Serializable]
-public class PerformanceMonitor(int warnDurationMs = -1) : OnMethodBoundaryAspect
+public class PerformanceMonitor(int warnDurationMs = -1, bool differentiateBetweenWarmups = false) : OnMethodBoundaryAspect
 {
+    private static readonly HashSet<string> _warmedUpMembers = [];
     public override void OnEntry(MethodExecutionArgs args)
     {
         args.MethodExecutionTag = Stopwatch.GetTimestamp();
@@ -22,10 +23,23 @@ public class PerformanceMonitor(int warnDurationMs = -1) : OnMethodBoundaryAspec
             return;
 
         var shouldWarn = warnDurationMs > 0 && sw.TotalMilliseconds > warnDurationMs;
+        var type = method.DeclaringType?.Name;
+        var methodName = method.Name;
 
-        if (shouldWarn)
-            Log.Warning("{Type}::{MethodName} took {Time} which is higher than the expected {Expected}ms", method.DeclaringType?.Name, method.Name, sw.Humanize(), warnDurationMs);
-        else Log.Verbose("{Type}::{MethodName} took {Time}ms", method.DeclaringType?.Name, method.Name, sw.TotalMilliseconds);
+        if (differentiateBetweenWarmups && !_warmedUpMembers.Add(type + methodName))
+        {
+            if (shouldWarn)
+                Log.Warning("Warm-Up for {Type}::{MethodName} took {Time} which is higher than the expected {Expected}ms", type, methodName, sw.Humanize(), warnDurationMs);
+            else Log.Verbose("Warm-Up for {Type}::{MethodName} took {Time}ms", type, methodName, sw.TotalMilliseconds);
+        }
+        else
+        {
+            if (shouldWarn)
+                Log.Warning("{Type}::{MethodName} took {Time} which is higher than the expected {Expected}ms", type, methodName, sw.Humanize(), warnDurationMs);
+            else Log.Verbose("{Type}::{MethodName} took {Time}ms", type, methodName, sw.TotalMilliseconds);
+        }
+
+
     }
     
     public static IDisposable Monitor(Action<TimeSpan> callback)
