@@ -29,14 +29,14 @@ public class PerformanceMonitor(int warnDurationMs = -1, bool differentiateBetwe
         if (differentiateBetweenWarmups && !_warmedUpMembers.Add(type + methodName))
         {
             if (shouldWarn)
-                Log.Warning("Warm-Up for {Type}::{MethodName} took {Time} which is higher than the expected {Expected}ms", type, methodName, sw.Humanize(), warnDurationMs);
-            else Log.Verbose("Warm-Up for {Type}::{MethodName} took {Time}ms", type, methodName, sw.TotalMilliseconds);
+                Log.Warning("Warm-Up for {Type}::{MethodName} took {Time:F0} which is higher than the expected {Expected}ms", type, methodName, Math.Round(sw.TotalMilliseconds), warnDurationMs);
+            else Log.Verbose("Warm-Up for {Type}::{MethodName} took {Time:F0}ms", type, methodName, Math.Round(sw.TotalMilliseconds));
         }
         else
         {
             if (shouldWarn)
-                Log.Warning("{Type}::{MethodName} took {Time} which is higher than the expected {Expected}ms", type, methodName, sw.Humanize(), warnDurationMs);
-            else Log.Verbose("{Type}::{MethodName} took {Time}ms", type, methodName, sw.TotalMilliseconds);
+                Log.Warning("{Type}::{MethodName} took {Time:F0} which is higher than the expected {Expected}ms", type, methodName, Math.Round(sw.TotalMilliseconds), warnDurationMs);
+            else Log.Verbose("{Type}::{MethodName} took {Time:F0}ms", type, methodName, Math.Round(sw.TotalMilliseconds));
         }
 
 
