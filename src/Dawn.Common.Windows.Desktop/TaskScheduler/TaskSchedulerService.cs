@@ -1,6 +1,6 @@
 using System.Windows.Threading;
 using Dawn.Common.Windows.Desktop.TaskScheduler.Contracts;
-using Dawn.Common.Windows.TaskScheduler.Models;
+using Dawn.Common.Windows.Desktop.TaskScheduler.Models;
 using Microsoft.Win32.TaskScheduler;
 using Action = System.Action;
 using Task = Microsoft.Win32.TaskScheduler.Task;

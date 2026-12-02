@@ -1,4 +1,4 @@
-using Dawn.Common.Windows.TaskScheduler.Models;
+using Dawn.Common.Windows.Desktop.TaskScheduler.Models;
 using Microsoft.Win32.TaskScheduler;
 using Task = Microsoft.Win32.TaskScheduler.Task;
 
