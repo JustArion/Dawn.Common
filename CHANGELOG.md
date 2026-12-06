@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Development]
+
+## [1.0.8] / 2026-12-06
 - Added an option on `PerformanceMonitor` to differentiate between Warmed Up methods (JITTED)
 - Added more `Catch` extensions to `Task` and `Task<T>`
 - Fixed `ProcessBinding` not binding to elevated process when unelevated
@@ -45,7 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] / 2026-09-18
 - Initial Release
 
-[Development]: https://github.com/JustArion/Dawn.Common/compare/1.0.7...HEAD
+[Development]: https://github.com/JustArion/Dawn.Common/compare/1.0.8...HEAD
+[1.0.8]: https://github.com/JustArion/Dawn.Common/compare/1.0.7...1.0.8
 [1.0.7]: https://github.com/JustArion/Dawn.Common/compare/1.0.6...1.0.7
 [1.0.6]: https://github.com/JustArion/Dawn.Common/compare/1.0.3...1.0.6
 [1.0.3]: https://github.com/JustArion/Dawn.Common/compare/1.0.2...1.0.3
