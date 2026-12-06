@@ -5,7 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Development]
-- Add an option on `PerformanceMonitor` to differentiate between Warmed Up methods (JITTED)
+- Added an option on `PerformanceMonitor` to differentiate between Warmed Up methods (JITTED)
+- Added more `Catch` extensions to `Task` and `Task<T>`
+- Fixed `ProcessBinding` not binding to elevated process when unelevated
+- Added `Console.Refresh` for refreshing handles. The CLR's console handles can be misaligned with the actual console handles. This allows for a refresh  
 
 ## [1.0.7] / 2026-11-27
 - Made Perf log only in MS to allow for filtering based on duration
