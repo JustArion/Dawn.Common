@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `LaunchArgumentEnricher` adding Command Line Arguments to log entries in SEQ.
 - Added `ProcessId` as a property for log entries in SEQ.
 - On `ProcessBind` failure, invokes the `onExit` callback
+- `SafeHProcess.ProcessBasicInformation` now returns a `Result<ProcessBasicInformation>`
+- Added a few more `SafeHProcess` extensions (`ParentId`, `Is32BitProcess`)
 
 ## [1.0.7] / 2026-11-27
 - Made Perf log only in MS to allow for filtering based on duration

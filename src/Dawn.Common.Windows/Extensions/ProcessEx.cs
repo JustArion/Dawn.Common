@@ -19,8 +19,8 @@ public static class ProcessEx
     internal static int GetParentProcessId(Process proc)
     {
         var safeProc = new SafeHPROCESS(proc.Handle, false);
-        
-        return (int)safeProc.ProcessBasicInformation.InheritedFromUniqueProcessId;
+
+        return safeProc.ParentId;
     }
 
     internal static Result<string> GetProcessFilePath(Process proc)
