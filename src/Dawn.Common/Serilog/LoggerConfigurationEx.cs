@@ -1,6 +1,7 @@
 ﻿#if NET10_0_WINDOWS_OR_GREATER
 using System.Security.Principal;
 #endif
+using Dawn.Common.Extensions;
 using Dawn.Common.Models;
 using Dawn.Common.Serilog.Enrichers;
 using Dawn.Common.Serilog.Themes;
@@ -36,7 +37,8 @@ public static class LoggerConfigurationEx
             options.Deconstruct(out var isConsoleLogging, out var isFileLogging, out var isExtendedLogging, out var customSeqUrl);
 
             config.MinimumLevel.Is(LogEventLevel.Verbose)
-                .Enrich.With<ClassNameEnricher>()
+                .Enrich.WithClassName()
+                .Enrich.WithProcessId()
                 .Enrich.WithProcessName()
                 .Enrich.FromLogContext();
 
@@ -62,15 +64,13 @@ public static class LoggerConfigurationEx
                     flushToDiskInterval: TimeSpan.FromSeconds(1));
             }
 
-                #if RELEASE
-                config.WriteTo.Seq(string.IsNullOrWhiteSpace(customSeqUrl)
-                        ? "http://localhost:9999"
-                        : customSeqUrl,
-                        restrictedToMinimumLevel: isExtendedLogging 
-                            ? LogEventLevel.Verbose 
-                            : LogEventLevel.Information);
-                #endif
-
+            config.WriteTo.Seq(string.IsNullOrWhiteSpace(customSeqUrl)
+                    ? "http://localhost:9999"
+                    : customSeqUrl,
+                restrictedToMinimumLevel: isExtendedLogging 
+                    ? LogEventLevel.Verbose 
+                    : LogEventLevel.Information);
+            
             return config;
         }
     }
