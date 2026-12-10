@@ -3,7 +3,7 @@ using JetBrains.Annotations;
 namespace Dawn.Common.Models;
 
 [PublicAPI]
-public class ProcessBinding : IDisposable
+public sealed class ProcessBinding : IDisposable
 {
     private readonly Action<int> _onExit;
     private readonly Process? _boundProcess;
@@ -28,6 +28,7 @@ public class ProcessBinding : IDisposable
         catch (Exception e)
         {
             Log.Warning(e, "Failed to bind to process ({Pid})", pid);
+            OnProcessExit(this, EventArgs.Empty);
         }
     }
 
@@ -73,7 +74,7 @@ public class ProcessBinding : IDisposable
         }
     }
 
-    protected virtual void OnProcessExit(object? sender, EventArgs e)
+    private void OnProcessExit(object? sender, EventArgs e)
     {
         int exitCode;
         try
@@ -91,7 +92,7 @@ public class ProcessBinding : IDisposable
     }
 
     private bool _disposed;
-    public virtual void Dispose()
+    public void Dispose()
     {
         if (_disposed)
             return;
