@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added more `Catch` extensions to `Task` and `Task<T>`
 - Fixed `ProcessBinding` not binding to elevated process when unelevated
 - Added `Console.Refresh` for refreshing handles. The CLR's console handles can be misaligned with the actual console handles. This allows for a refresh  
+- `StandardLaunchArgs` is no longer abstract and can be instantiated normally.
 
 ## [1.0.7] / 2026-11-27
 - Made Perf log only in MS to allow for filtering based on duration

@@ -1,8 +1,8 @@
 ﻿namespace Dawn.Common.Models;
 
-public abstract record StandardLaunchArgs
+public record StandardLaunchArgs
 {
-    protected StandardLaunchArgs(string[] args, bool checkEnv)
+    public StandardLaunchArgs(string[] args, bool checkEnv)
     {
         Args = args;
         CommandLine = string.Join(" ", args);
