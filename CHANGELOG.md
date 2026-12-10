@@ -6,11 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Development]
 
-## [1.0.8] / 2026-12-06
-- Added an option on `PerformanceMonitor` to differentiate between Warmed Up methods (JITTED)
-- Added more `Catch` extensions to `Task` and `Task<T>`
+## [1.0.9] / 2026-12-10
 - Fixed `ProcessBinding` not binding to elevated process when unelevated
-- Added `Console.Refresh` for refreshing handles. The CLR's console handles can be misaligned with the actual console handles. This allows for a refresh  
+- Added `Console.Refresh` for refreshing handles. The CLR's console handles can be misaligned with the actual console handles. This allows for a refresh
 - `StandardLaunchArgs` is no longer abstract and can be instantiated normally.
 - Added `LaunchArgumentEnricher` adding Command Line Arguments to log entries in SEQ.
 - Added `ProcessId` as a property for log entries in SEQ.
@@ -18,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SafeHProcess.ProcessBasicInformation` now returns a `Result<ProcessBasicInformation>`
 - Added a few more `SafeHProcess` extensions (`ParentId`, `Is32BitProcess`)
 - `Console.Attach` now takes in an optional parameter (Default: `true`) to allow attaches to be refreshed when `Console.Refresh` is called
+
+## [1.0.8] / 2026-12-06
+- Added an option on `PerformanceMonitor` to differentiate between Warmed Up methods (JITTED)
+- Added more `Catch` extensions to `Task` and `Task<T>`
 
 ## [1.0.7] / 2026-11-27
 - Made Perf log only in MS to allow for filtering based on duration
@@ -54,7 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] / 2026-09-18
 - Initial Release
 
-[Development]: https://github.com/JustArion/Dawn.Common/compare/1.0.8...HEAD
+[Development]: https://github.com/JustArion/Dawn.Common/compare/1.0.9...HEAD
+[1.0.9]: https://github.com/JustArion/Dawn.Common/compare/1.0.8...1.0.9
 [1.0.8]: https://github.com/JustArion/Dawn.Common/compare/1.0.7...1.0.8
 [1.0.7]: https://github.com/JustArion/Dawn.Common/compare/1.0.6...1.0.7
 [1.0.6]: https://github.com/JustArion/Dawn.Common/compare/1.0.3...1.0.6
