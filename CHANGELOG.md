@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On `ProcessBind` failure, invokes the `onExit` callback
 - `SafeHProcess.ProcessBasicInformation` now returns a `Result<ProcessBasicInformation>`
 - Added a few more `SafeHProcess` extensions (`ParentId`, `Is32BitProcess`)
+- `Console.Attach` now takes in an optional parameter (Default: `true`) to allow attaches to be refreshed when `Console.Refresh` is called
 
 ## [1.0.7] / 2026-11-27
 - Made Perf log only in MS to allow for filtering based on duration
