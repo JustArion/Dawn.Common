@@ -5,7 +5,7 @@ using Microsoft.Win32.TaskScheduler;
 using Action = System.Action;
 using Task = Microsoft.Win32.TaskScheduler.Task;
 
-namespace Dawn.Common.Windows.TaskScheduler;
+namespace Dawn.Common.Windows.Desktop.TaskScheduler;
 
 public class TaskSchedulerService : ITaskSchedulerService, IDisposable
 {
