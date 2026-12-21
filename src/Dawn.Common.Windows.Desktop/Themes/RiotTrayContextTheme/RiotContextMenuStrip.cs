@@ -1,7 +1,9 @@
 using System.ComponentModel;
+using JetBrains.Annotations;
 
 namespace Dawn.Common.Windows.Desktop.Themes.RiotTrayContextTheme;
 
+[PublicAPI]
 public sealed class RiotContextMenuStrip : ContextMenuStrip
 {
     public RiotContextMenuStrip()
@@ -19,10 +21,20 @@ public sealed class RiotContextMenuStrip : ContextMenuStrip
         HandleSubmenus(Items);
     }
 
+    public void InsertThemed(int index, ToolStripItem item)
+    {
+        RecursivelySetMenuImage(item);
+        Items.Insert(index, item);
+        SetSize();
+        PerformLayout();
+        Invalidate();
+    }
+
     private readonly List<ToolStripDropDown> _hoverFunctionalityAdded = [];
 
     private void HandleSubmenus(ToolStripItemCollection ic)
     {
+        // Console.WriteLine("Settng background");
         foreach (ToolStripItem it in ic)
         {
             if (it is not ToolStripDropDownItem item)
@@ -47,30 +59,30 @@ public sealed class RiotContextMenuStrip : ContextMenuStrip
         }
     }
 
-    private static Size SyncSize(ToolStripItemCollection ic)
+    private Size SyncSize(ToolStripItemCollection ic)
     {
-        var height = RiotContextMenuDefaults.DefaultHeight;
+        var height = RiotMenuRenderer.DEFAULT_HEIGHT;
         foreach (ToolStripItem ctxItem in ic)
         {
             if (ctxItem is ToolStripSeparator)
-                height += RiotContextMenuDefaults.SeparatorHeight;
-            else height += RiotContextMenuDefaults.ItemHeight;
+                height += RiotMenuRenderer.SEPARATOR_HEIGHT;
+            else height += RiotMenuRenderer.ITEM_HEIGHT;
         }
 
-        return new Size(RiotContextMenuDefaults.DefaultWidth, height);
+        return new Size(RiotMenuRenderer.DEFAULT_WIDTH, height);
     }
 
     private void SetSize()
     {
-        var height = RiotContextMenuDefaults.DefaultHeight;
+        var height = RiotMenuRenderer.DEFAULT_HEIGHT;
         foreach (ToolStripItem ctxItem in Items)
         {
             if (ctxItem is ToolStripSeparator)
-                height += RiotContextMenuDefaults.SeparatorHeight;
-            else height += RiotContextMenuDefaults.ItemHeight;
+                height += RiotMenuRenderer.SEPARATOR_HEIGHT;
+            else height += RiotMenuRenderer.ITEM_HEIGHT;
         }
         
-        Size  = new Size(RiotContextMenuDefaults.DefaultWidth, height);
+        Size  = new Size(RiotMenuRenderer.DEFAULT_WIDTH, height);
     }
 
     private Bitmap? menuItemHeaderSize;

@@ -8,6 +8,7 @@ public class RiotMenuRenderer() : ToolStripProfessionalRenderer(new RiotMenuColo
     private static readonly Color textColor = Color.FromArgb(0xf9, 0xf9, 0xf9);
     private const int ARROW_THICKNESS = 3;
 
+
     protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
     {
         e.Item.ForeColor = e.Item.Selected ? Color.White : textColor;
@@ -20,11 +21,11 @@ public class RiotMenuRenderer() : ToolStripProfessionalRenderer(new RiotMenuColo
             return;
         }
         
-        var paddingNeeded = item.Image == null ? 0 : item.Image.Width + 20;
-        
+        const int PADDING_NEEDED = 40;
+
         var textY = (item.Height - item.Font.Height) / 2;
         
-        TextRenderer.DrawText(e.Graphics, item.Text, item.Font, new Point(paddingNeeded, textY), color);
+        TextRenderer.DrawText(e.Graphics, item.Text, item.Font, new Point(PADDING_NEEDED, textY), color);
     }
 
     protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
@@ -45,8 +46,7 @@ public class RiotMenuRenderer() : ToolStripProfessionalRenderer(new RiotMenuColo
         
         // Draw the separator
         var yAxis = rect.Y - -(rect.Bottom / 2);
-        // Console.WriteLine($"Axis: {yAxis}");
-        // yAxis = 3;
+        
         e.Graphics.DrawLine(pen, rect.X, yAxis, rect.X + rect.Width, yAxis);
     }
 
@@ -56,13 +56,13 @@ public class RiotMenuRenderer() : ToolStripProfessionalRenderer(new RiotMenuColo
         var img = e.Image;
         
         e = new ToolStripItemImageRenderEventArgs(e.Graphics, e.Item, img, e.Item.ContentRectangle);
-        
+
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
         using var path = new GraphicsPath();
         using var pen = new Pen(Color.White, 3);
-
+        
         var points = new Point[]
         {
             new(15, 15),
@@ -146,8 +146,12 @@ public class RiotMenuRenderer() : ToolStripProfessionalRenderer(new RiotMenuColo
 
     private static readonly Padding _padding = new(10,0,5,0);
 
+    private static ToolStripMenuItem ? _lastItem;
     protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e)
     {
+        if (e.Item is ToolStripMenuItem mi)
+            _lastItem = mi;
+        
         if (e.Image == null)
             return;
 
@@ -172,10 +176,16 @@ public class RiotMenuRenderer() : ToolStripProfessionalRenderer(new RiotMenuColo
             item.Text = text == null ? string.Empty : new string(' ', _padding.Right / 2) + text.Trim();
         }
         
+        if (item is RiotMenuItem { HighlightColor: { } highlight })
+        {
+            using var brush = new SolidBrush(highlight);
+            e.Graphics.FillRectangle(brush, item.ContentRectangle);
+            return;
+        }
+        
         if (item.Selected || item.Pressed)
         {
-            var hoverColor = "#1f1e21";
-            var hoverColorBrush = new SolidBrush(ColorTranslator.FromHtml(hoverColor));
+            var hoverColorBrush = new SolidBrush(RiotContextMenuDefaults.ContextMenuStripHoverColor);
             e.Graphics.FillRectangle(hoverColorBrush, item.ContentRectangle);
             
             return;
@@ -184,14 +194,19 @@ public class RiotMenuRenderer() : ToolStripProfessionalRenderer(new RiotMenuColo
         base.OnRenderMenuItemBackground(e);
     }
 
-    private static void ApplyThemeStyle(ToolStripItem e)
+    internal const int SEPARATOR_HEIGHT = 0;
+    internal const int ITEM_HEIGHT = 34;
+    internal const int DEFAULT_HEIGHT = 3;
+    internal const int DEFAULT_WIDTH = 266;
+    // internal const int DEFAULT_WIDTH = 266;
+    private void ApplyThemeStyle(ToolStripItem e)
     {
         e.Overflow = ToolStripItemOverflow.Never;
         e.AutoSize = false;
-        e.Height = RiotContextMenuDefaults.ItemHeight;
+        e.Height = ITEM_HEIGHT;
         e.AutoToolTip = false;
-        e.Width = RiotContextMenuDefaults.DefaultWidth;
-        e.Size = new(RiotContextMenuDefaults.DefaultWidth, RiotContextMenuDefaults.ItemHeight);
+        e.Width = DEFAULT_WIDTH;
+        e.Size = new(DEFAULT_WIDTH, ITEM_HEIGHT);
         e.ForeColor = RiotContextMenuDefaults.ContextMenuStripTextColor;
         e.ImageTransparentColor = Color.White;
         e.ImageAlign = ContentAlignment.MiddleRight;

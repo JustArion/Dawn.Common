@@ -1,12 +1,19 @@
 namespace Dawn.Common.Windows.Desktop.Themes.RiotTrayContextTheme;
 
+[SuppressMessage("ReSharper", "ConvertToAutoProperty")]
 public class RiotMenuColorTable(Color primaryColor) : ProfessionalColorTable
 {
-    public override Color ToolStripDropDownBackground { get; } = Color.White;
-    public override Color MenuBorder => RiotContextMenuDefaults.ContextMenuStripBorderColor;
-    public override Color MenuItemBorder => primaryColor;
-    public override Color MenuItemSelected => primaryColor;
-    public override Color ImageMarginGradientBegin => Color.Transparent;
-    public override Color ImageMarginGradientMiddle => Color.Transparent;
-    public override Color ImageMarginGradientEnd => Color.Transparent;
+    private readonly Color backColor = Color.White;
+    private readonly Color leftColumnColor = Color.Transparent;
+    private readonly Color borderColor = RiotContextMenuDefaults.ContextMenuStripBorderColor;
+    private readonly Color menuItemBorderColor = primaryColor;
+    private readonly Color menuItemSelectedColor = primaryColor;
+
+    public override Color ToolStripDropDownBackground => backColor;
+    public override Color MenuBorder => borderColor;
+    public override Color MenuItemBorder => menuItemBorderColor;
+    public override Color MenuItemSelected => menuItemSelectedColor;
+    public override Color ImageMarginGradientBegin => leftColumnColor;
+    public override Color ImageMarginGradientMiddle => leftColumnColor;
+    public override Color ImageMarginGradientEnd => leftColumnColor;
 }
