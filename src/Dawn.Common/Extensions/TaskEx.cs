@@ -2,10 +2,10 @@
 
 public static class TaskEx
 {
-    extension<T>(Task<T> task)
+    extension<T>(Task<T?> task)
     {
         [StackTraceHidden, DebuggerStepThrough]
-        public T GetResult() => task.GetAwaiter().GetResult();
+        public T? GetResult() => task.GetAwaiter().GetResult();
         
         public Task<T?> Catch(Action<Exception> handler)
         {
