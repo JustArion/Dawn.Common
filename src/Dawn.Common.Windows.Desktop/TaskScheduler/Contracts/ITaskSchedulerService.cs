@@ -23,9 +23,12 @@ public interface ITaskSchedulerService
     public Task Add(string key, FileInfo file, ICollection<string> args, Action<TaskDefinition>? builder = null);
 
     public void RunOnStartup(string key, FileInfo file, params string[] args);
+    
+    public bool RunsOnStartup(string key, FileInfo filePath);
 
     public bool Remove(string key);
     
     public bool UpdatePath(string key, FileInfo filePath);
+    public bool UpdateArguments(string key, params string[] args);
 }
 
