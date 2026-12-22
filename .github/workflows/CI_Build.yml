@@ -19,8 +19,8 @@ name: CI_Build
 on:
   workflow_dispatch:
     inputs:
-      Version:
-        description: "Version"
+      ReleaseVersion:
+        description: "Release Version"
         required: false
 
 jobs:
@@ -46,7 +46,7 @@ jobs:
       - name: 'Run: PackAll'
         run: dotnet fallout PackAll
         env:
-          Version: ${{ github.event.inputs.Version }}
+          ReleaseVersion: ${{ github.event.inputs.ReleaseVersion }}
       - name: 'Publish: packages'
         uses: actions/upload-artifact@v7
         with:

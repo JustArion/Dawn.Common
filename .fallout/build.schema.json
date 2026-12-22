@@ -127,13 +127,13 @@
           ],
           "description": "Configuration to build - Default is 'Debug' (local) or 'Release' (server)"
         },
+        "ReleaseVersion": {
+          "type": "string",
+          "description": "Optional version override. When empty, the current tag (v*/p*) is used if available"
+        },
         "Solution": {
           "type": "string",
           "description": "Path to a solution file that is automatically loaded"
-        },
-        "Version": {
-          "type": "string",
-          "description": "Optional version override. When empty, the current tag (v*/p*) is used if available"
         }
       }
     },

@@ -76,7 +76,6 @@ class Build : FalloutBuild
     AbsolutePath ArtifactsDirectory => RootDirectory / "artifacts";
     AbsolutePath PackagesDirectory => ArtifactsDirectory / "packages";
     AbsolutePath ChangelogPath => RootDirectory / "CHANGELOG.md";
-    AbsolutePath ReadmePath => RootDirectory / ".github" / "readme.md";
 
     private string GetVersionTag() => string.IsNullOrWhiteSpace(ReleaseVersion) 
         ? Repository.Tags?.FirstOrDefault(_versionPredicate) ?? (GitRepository.GetTag(_versionPredicate) is var tag && string.IsNullOrWhiteSpace(tag) 

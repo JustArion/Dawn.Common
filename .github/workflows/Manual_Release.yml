@@ -19,8 +19,8 @@ name: Manual_Release
 on:
   workflow_dispatch:
     inputs:
-      Version:
-        description: "Version"
+      ReleaseVersion:
+        description: "Release Version"
         required: true
 
 permissions:
@@ -52,7 +52,7 @@ jobs:
       - name: 'Run: TaggedRelease'
         run: dotnet fallout TaggedRelease
         env:
-          Version: ${{ github.event.inputs.Version }}
+          ReleaseVersion: ${{ github.event.inputs.ReleaseVersion }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: 'Publish: packages'
         uses: actions/upload-artifact@v7
