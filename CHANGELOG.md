@@ -5,8 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Development]
-- Add Deduplication Log Filter
-- RiotContextMenu updated to latest from [remote](https://github.com/JustArion/RiotTrayContextTheme/) which addressed some spacing issues
+- Add Deduplication Log Filter.
+- RiotContextMenu updated to latest from [remote](https://github.com/JustArion/RiotTrayContextTheme/) which addressed some spacing issues.
+- Added an async IO `FileLock` 
+- Added `GetCommandLine` extension to the `Process` class
+- Added static method usages for `SingleInstanceApplication` above WPF
+- Added `ObservableCollection<T>` extensions for `ItemsAdded` and `ItemsRemoved`
+- Added QoL extension for WinForms' `ToolStripItemCollection`'s `Add` method
+- Expanded `ITaskSchedulerService` to include `RunsOnStartup` and `UpdateArguments`
 
 ## [1.0.9] / 2026-12-10
 - Fixed `ProcessBinding` not binding to elevated process when unelevated
