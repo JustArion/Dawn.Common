@@ -1,12 +1,14 @@
 using System.Windows.Threading;
 using Dawn.Common.Windows.Desktop.TaskScheduler.Contracts;
 using Dawn.Common.Windows.Desktop.TaskScheduler.Models;
+using JetBrains.Annotations;
 using Microsoft.Win32.TaskScheduler;
 using Action = System.Action;
 using Task = Microsoft.Win32.TaskScheduler.Task;
 
 namespace Dawn.Common.Windows.Desktop.TaskScheduler;
 
+[PublicAPI]
 public class TaskSchedulerService : ITaskSchedulerService, IDisposable
 {
     private readonly Lazy<TaskService> _scheduler;
@@ -229,7 +231,47 @@ public class TaskSchedulerService : ITaskSchedulerService, IDisposable
 
     public void RunOnStartup(string key, FileInfo file, params string[] args)
     {
-        throw new NotImplementedException();
+        if (!file.Exists)
+            throw new ArgumentNullException(nameof(file));
+
+        Add(key, file, args, td => td.Triggers.Add(new LogonTrigger()));
+    }
+
+    public bool RunsOnStartup(string key, FileInfo filePath)
+    {
+        if (_disposed)
+            ObjectDisposedException.ThrowIf(_disposed, typeof(TaskSchedulerService));
+        
+        if (!filePath.Exists)
+            throw new ArgumentNullException(nameof(filePath));
+
+        return ExecuteOnDedicatedStaThread(() =>
+        {
+            try
+            {
+                if (!ContainsTask(key))
+                {
+                    _logger.Warning("Task '{TaskName}' is not present", key);
+                    return false;
+                }
+
+                using var task = GetTask(key)!;
+                var td = task.Definition;
+                
+                if (td.Actions.FirstOrDefault() is not ExecAction act)
+                    return false;
+
+                if (act.Path != filePath.Name || act.WorkingDirectory != filePath.DirectoryName)
+                    return false;
+
+                return td.Triggers.Any(x => x is LogonTrigger);
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to check if '{TaskName}' runs on startup", key);
+                return false;
+            }
+        });
     }
 
     public bool Remove(string key)
@@ -282,10 +324,7 @@ public class TaskSchedulerService : ITaskSchedulerService, IDisposable
                 if (task?.Definition.Actions.FirstOrDefault() is not ExecAction act)
                     return false;
 
-                if (act.Path == filePath.FullName)
-                    return false;
-
-                if (act.WorkingDirectory == filePath.DirectoryName && act.Path == filePath.Name)
+                if (act.Path == filePath.Name && act.WorkingDirectory == filePath.DirectoryName)
                     return false;
 
                 var oldPath = Path.Combine(act.WorkingDirectory, act.Path);
@@ -299,7 +338,46 @@ public class TaskSchedulerService : ITaskSchedulerService, IDisposable
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Failed to remove task '{TaskName}'", key);
+                _logger.Error(e, "Failed to update task '{TaskName}'", key);
+                return false;
+            }
+        });
+    }
+
+    public bool UpdateArguments(string key, params string[] args)
+    {
+        if (_disposed)
+            ObjectDisposedException.ThrowIf(_disposed, typeof(TaskSchedulerService));
+        
+        return ExecuteOnDedicatedStaThread(() =>
+        {
+            try
+            {
+                if (!ContainsTask(key))
+                {
+                    _logger.Warning("Task '{TaskName}' is not present", key);
+                    return false;
+                }
+
+                using var task = GetTask(key);
+
+                if (task?.Definition.Actions.FirstOrDefault() is not ExecAction act)
+                    return false;
+
+                if (args.SequenceEqual(act.Arguments.Split(" ")))
+                    return false;
+
+                var oldArgs = act.Arguments;
+                act.Arguments = string.Join(' ', args);
+                
+                task.RegisterChanges();
+                    
+                _logger.Information("Task '{TaskName}' was updated from args {OldArguments} to new args {NewArguments}", key, oldArgs, act.Arguments);
+                return true;
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to update task '{TaskName}'", key);
                 return false;
             }
         });
