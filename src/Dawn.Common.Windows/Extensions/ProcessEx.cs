@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Management;
 using System.Text;
 
 namespace Dawn.Common.Windows.Extensions;
@@ -79,6 +80,20 @@ public static class ProcessEx
             {
                 return e;
             }
+        }
+        
+        public Result<string> GetCommandLine()
+        {
+            // We're using OpenProcess here since proc.Handle can throw an Access Exception when the target process is elevated, this call won't throw that and we can get the CL Info
+            using var hProc = OpenProcess(ACCESS_MASK.FromEnum(ProcessAccess.PROCESS_QUERY_LIMITED_INFORMATION), false, (uint)proc.Id);
+            if (hProc.IsInvalid)
+                return Result.FromLastError();
+            
+            var rCommandLine = NtQueryInformationProcess<UNICODE_STRING>(hProc, PROCESSINFOCLASS.ProcessCommandLineInformation);
+            if (rCommandLine.IsInvalid)
+                return Result.FromLastError();
+
+            return rCommandLine.Value.ToString();
         }
 
         public Result<FileInfo> FilePath
