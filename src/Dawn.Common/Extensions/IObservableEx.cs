@@ -6,9 +6,9 @@ namespace Dawn.Common.Extensions;
 
 public static class IObservableEx
 {
-    extension<T>(IObservable<T> observable)
+    extension<T>(IObservable<T?> observable)
     {
-        public IDisposable SubscribeGuarded(Action<T> onNext, Action<Exception>? onError = null)
+        public IDisposable SubscribeGuarded(Action<T?> onNext, Action<Exception>? onError = null)
         {
             return Observable.Defer(() => observable)
                 .SelectMany(item => Observable.Defer(() =>
@@ -29,7 +29,7 @@ public static class IObservableEx
                 .Subscribe();
         }
 
-        public IDisposable SubscribeAsync(IScheduler scheduler, Func<T, Task> action, Action<Exception>? onError = null) =>
+        public IDisposable SubscribeAsync(IScheduler scheduler, Func<T?, Task> action, Action<Exception>? onError = null) =>
             observable
                 .SelectMany(item => Observable.FromAsync(() => action(item))
                     .SubscribeOn(scheduler)
@@ -40,7 +40,7 @@ public static class IObservableEx
                     }))
                 .Subscribe();
 
-        public IDisposable SubscribeAsync(Func<T, Task> action, Action<Exception>? onError = null) =>
+        public IDisposable SubscribeAsync(Func<T?, Task> action, Action<Exception>? onError = null) =>
             observable
                 .SelectMany(item => Observable.FromAsync(() => action(item))
                     .SubscribeOn(TaskPoolScheduler.Default)
@@ -51,18 +51,18 @@ public static class IObservableEx
                     }))
                 .Subscribe();
 
-        public IObservable<T> WhereSafe(Predicate<T> predicate, Action<Exception>? onError = null) =>
+        public IObservable<T?> WhereSafe(Predicate<T?> predicate, Action<Exception>? onError = null) =>
             observable.SelectMany(item =>
                 Observable.Defer(() => predicate(item)
                         ? Observable.Return(item)
                         : Observable.Empty<T>())
-                    .Catch<T, Exception>(ex =>
+                    .Catch<T?, Exception>(ex =>
                     {
                         onError?.Invoke(ex);
                         return Observable.Empty<T>();
                     }));
 
-        public IObservable<TResult> SelectManySafe<TResult>(Func<T, IObservable<TResult>> selector, Action<Exception>? onError = null) =>
+        public IObservable<TResult> SelectManySafe<TResult>(Func<T?, IObservable<TResult>> selector, Action<Exception>? onError = null) =>
             observable.SelectMany(item =>
                 Observable.Defer(() => selector(item))
                     .Catch<TResult, Exception>(ex =>
@@ -70,5 +70,10 @@ public static class IObservableEx
                         onError?.Invoke(ex);
                         return Observable.Empty<TResult>();
                     }));
+        
+        public IObservable<T> NotNull() =>
+            observable
+                .Where(item => item is not null)
+                .Select(item => item!);
     }
 }
