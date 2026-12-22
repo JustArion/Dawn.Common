@@ -76,6 +76,7 @@ class Build : FalloutBuild
     AbsolutePath ArtifactsDirectory => RootDirectory / "artifacts";
     AbsolutePath PackagesDirectory => ArtifactsDirectory / "packages";
     AbsolutePath ChangelogPath => RootDirectory / "CHANGELOG.md";
+    AbsolutePath ReadmePath => RootDirectory / ".github" / "readme.md";
 
     private string GetVersionTag() => string.IsNullOrWhiteSpace(Version) 
         ? Repository.Tags?.FirstOrDefault(_versionPredicate) ?? (GitRepository.GetTag(_versionPredicate) is var tag && string.IsNullOrWhiteSpace(tag) 
@@ -236,6 +237,7 @@ class Build : FalloutBuild
             var x = s.SetProject(project)
                 .SetConfiguration(Configuration)
                 .SetVersion(version)
+                .SetDescription(ReadmePath.ReadAllText())
                 .SetRepositoryUrl(Repository.HttpsUrl)
                 .SetRepositoryType("git")
                 .AddProperty("PackageLicenseExpression", "GPL-2.0-only")
