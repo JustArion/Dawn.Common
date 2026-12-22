@@ -12,8 +12,8 @@ using Fallout.Solutions;
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
 
 [
-    GitHubActionsInput("Version", Required = false, Workflows = ["CI Build"]),
-    GitHubActionsInput("Version", Required = true, Workflows = ["Manual Release", "Nuget Release"]),
+    GitHubActionsInput(nameof(ReleaseVersion), Required = false, Workflows = ["CI Build"]),
+    GitHubActionsInput(nameof(ReleaseVersion), Required = true, Workflows = ["Manual Release", "Nuget Release"]),
     
     GitHubActions("Run Tests", GitHubActionsImage.WindowsLatest, InvokedTargets = [nameof(Test)],
         On = [GitHubActionsTrigger.WorkflowDispatch],
@@ -70,7 +70,7 @@ class Build : FalloutBuild
     readonly Configuration Configuration = IsLocalBuild ? Configuration.Debug : Configuration.Release;
 
     [Parameter("Optional version override. When empty, the current tag (v*/p*) is used if available.")]
-    readonly string Version = string.Empty;
+    readonly string ReleaseVersion = string.Empty;
 
     AbsolutePath SourceDirectory => RootDirectory / "src";
     AbsolutePath ArtifactsDirectory => RootDirectory / "artifacts";
@@ -78,11 +78,11 @@ class Build : FalloutBuild
     AbsolutePath ChangelogPath => RootDirectory / "CHANGELOG.md";
     AbsolutePath ReadmePath => RootDirectory / ".github" / "readme.md";
 
-    private string GetVersionTag() => string.IsNullOrWhiteSpace(Version) 
+    private string GetVersionTag() => string.IsNullOrWhiteSpace(ReleaseVersion) 
         ? Repository.Tags?.FirstOrDefault(_versionPredicate) ?? (GitRepository.GetTag(_versionPredicate) is var tag && string.IsNullOrWhiteSpace(tag) 
             ? "1.0.0" 
             : tag) 
-        : Version; 
+        : ReleaseVersion; 
     
     private static readonly Func<string, bool> _versionPredicate = s => s.StartsWith('v') || s.StartsWith('p');
     private static string StripPrefixes(string? str) => str?.TrimStart('v').TrimStart('p') ?? "";
@@ -241,6 +241,7 @@ class Build : FalloutBuild
                 .SetDescription("A utility framework mainly internally used by other projects of mine")
                 .SetRepositoryType("git")
                 .AddProperty("PackageLicenseExpression", "GPL-2.0-only")
+                .EnableContinuousIntegrationBuild()
                 .SetIncludeSource(true)
                 .SetIncludeSymbols(true)
                 .SetPackageProjectUrl(Repository.HttpsUrl)
