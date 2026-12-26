@@ -12,7 +12,6 @@
 
     <PropertyGroup Label="Windows" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
         <DefineConstants>$(DefineConstants);NET10_0_WINDOWS_OR_GREATER</DefineConstants>
-        <UseWindowsForms>true</UseWindowsForms>
     </PropertyGroup>
 
     <ItemGroup Label="Low-Confidence Packages">

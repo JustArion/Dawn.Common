@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `NotNull` as an `IObservable<T>` extension
 - `IObservable<T>` extensions now respect nullability
 - `Task<T>` extensions now respect nullability
+- Remove the dependency on `WindowsForms` in `Dawn.Common` on Windows
 
 ## [1.0.10] / 2026-12-22
 - Add Deduplication Log Filter.

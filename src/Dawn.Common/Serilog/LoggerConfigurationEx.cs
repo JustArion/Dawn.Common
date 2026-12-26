@@ -22,7 +22,7 @@ public static class LoggerConfigurationEx
     {
         #if NET10_0_WINDOWS_OR_GREATER
         var logFileType = IsAdmin() ? "_Admin" : "_User";
-        return $"{Application.ProductName}{logFileType}.log";
+        return $"{Process.GetCurrentProcess().ProcessName}{logFileType}.log";
         #else
         return Process.GetCurrentProcess().ProcessName + ".log";
         #endif
