@@ -57,9 +57,11 @@ public record StandardLaunchArgs
         if (checkEnv && string.IsNullOrWhiteSpace(rawArgument))
             return Environment.GetEnvironmentVariable(argumentKey) ?? string.Empty;
 
-        var keyValue = rawArgument.TrimStart(prefix);
+        var keyValue = rawArgument != null 
+            ? rawArgument[prefix.Length..] 
+            : string.Empty;
 
-        return keyValue.Length > 1 ? keyValue.ToString() : string.Empty;
+        return keyValue.Length > 1 ? keyValue : string.Empty;
     }
 
     public static bool Contains(string key, string[] cliArgs, bool checkEnv = false) => cliArgs.Contains($"--{key = ToKebabCase(key)}", StringComparer.InvariantCultureIgnoreCase) || (checkEnv && Environment.GetEnvironmentVariable(key) is not null);
