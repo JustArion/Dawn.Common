@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Dawn.Common.Models;
 using Dawn.Common.Windows.Extensions;
 using FluentAssertions;
 
@@ -49,43 +50,22 @@ public class ProcessTests
     }
 
     [Test]
-    public void Should_Evict_ProcessCache()
+    public void Should_Evict_Oldest_CacheEntry()
     {
         // Arrange
-        var procs = Process.GetProcesses().ToArray();
-        var sut = ProcessEx._parentProcessIdCache;
-        
+        var sut = new BoundedCache<int, string>(limit: 3);
+
         // Act
-        var index = 0;
-        foreach (var proc in procs)
-        {
-            index++;
-            _ = proc.ParentId;
-            if (sut.Count >= ProcessEx.EVICTION_LIMIT)
-                break;
-        }
+        sut.GetOrAdd(1, _ => "one");
+        sut.GetOrAdd(2, _ => "two");
+        sut.GetOrAdd(3, _ => "three");
+        sut.GetOrAdd(4, _ => "four");
 
-        var oldest = sut.First().Key;
-        var secondOldest = sut.Skip(1).First().Key;
-        
-        foreach (var proc in procs.Skip(index))
-        {
-            _ = proc.ParentId;
-            if (sut.First().Key != oldest)
-                break;
-        }
-            
         // Assert
-        sut.Count
-            .Should().Be(ProcessEx.EVICTION_LIMIT);
-        sut.ContainsKey(oldest)
-            .Should().BeFalse("cache should be evicted");
-        
-        sut.ContainsKey(secondOldest)
-            .Should().BeTrue("a cache eviction should move the 2nd oldest to the oldest slot");
-
-        sut.First().Key.PID
-            .Should().Be(secondOldest.PID, "a cache eviction should move the 2nd oldest to the oldest slot");
-
+        sut.Count.Should().Be(3);
+        sut.ContainsKey(1).Should().BeFalse("the first inserted entry should be evicted");
+        sut.ContainsKey(2).Should().BeTrue();
+        sut.ContainsKey(3).Should().BeTrue();
+        sut.ContainsKey(4).Should().BeTrue();
     }
 }

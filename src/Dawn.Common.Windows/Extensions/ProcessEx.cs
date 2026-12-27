@@ -1,8 +1,10 @@
-using System.Collections.Concurrent;
 using System.Text;
+using Dawn.Common.Models;
+using JetBrains.Annotations;
 
 namespace Dawn.Common.Windows.Extensions;
 
+[PublicAPI]
 public static class ProcessEx
 {
     internal readonly record struct WeakId(int PID, DateTime StartTime)
@@ -12,9 +14,9 @@ public static class ProcessEx
         public static bool operator ==(WeakId? a, WeakId? b) => a?.PID == b?.PID && a?.StartTime == b?.StartTime;
         public static bool operator !=(WeakId? a, WeakId? b) => !(a == b);
     }
-    
-    internal static readonly ConcurrentDictionary<WeakId, int> _parentProcessIdCache = [];
-    internal static readonly ConcurrentDictionary<WeakId, FileInfo> _processFilePathCache = [];
+
+    internal static readonly BoundedCache<WeakId, int> _parentProcessIdCache = new(EVICTION_LIMIT);
+    internal static readonly BoundedCache<WeakId, FileInfo> _processFilePathCache = new(EVICTION_LIMIT);
     internal const int EVICTION_LIMIT = 100;
     internal static int GetParentProcessId(Process proc)
     {
@@ -47,20 +49,9 @@ public static class ProcessEx
                     if (IsSystemProcess(proc))
                         return SYSTEM_ID;
                 
-                    if (_parentProcessIdCache.TryGetValue(proc, out var parent))
-                        return parent;
-
-                    parent = GetParentProcessId(proc);
-                    // Extended system processes will error since they also don't have start times, throwing an exception
-                    // So they will never get cached
-                    if (!_parentProcessIdCache.TryAdd(proc, parent) || _parentProcessIdCache.Count <= EVICTION_LIMIT) 
-                        return parent;
-
-                    // The oldest entry is removed. [2] -> [1] -> [0]
-                    var oldest = _parentProcessIdCache.First();
-                    _parentProcessIdCache.TryRemove(oldest);
-
-                    return parent;
+                    return _parentProcessIdCache.TryGetValue(proc, out var parent) 
+                        ? parent 
+                        : _parentProcessIdCache.GetOrAdd(proc, _ => GetParentProcessId(proc));
                 }
                 catch (Exception e)
                 {
@@ -111,16 +102,7 @@ public static class ProcessEx
                     if (result is Error error)
                         return error;
 
-                    var fi = new FileInfo(result.Unwrap());
-
-                    if (!_processFilePathCache.TryAdd(proc, fi) || _processFilePathCache.Count <= EVICTION_LIMIT)
-                        return fi;
-
-                    // The oldest entry is removed. [2] -> [1] -> [0]
-                    var oldest = _processFilePathCache.First();
-                    _processFilePathCache.TryRemove(oldest);
-
-                    return fi;
+                    return _processFilePathCache.GetOrAdd(proc, _ => new FileInfo(result.Unwrap()));
                 }
                 catch (Exception e)
                 {
