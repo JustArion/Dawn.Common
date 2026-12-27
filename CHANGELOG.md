@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Development]
+
+## [1.0.12] / 2026-12-27
 - Fix: Some argument values could be cut off if the argument name was used in the value
 - Moved `SingeInstanceApplication.Ensure` from `Dawn.Common.Windows.Desktop` to `Dawn.Common` making XPLAT compatible
 - Fix: `Process.ParentId` and `Process.FilePath` extensions had caching issues 
@@ -75,7 +77,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] / 2026-09-18
 - Initial Release
 
-[Development]: https://github.com/JustArion/Dawn.Common/compare/1.0.11...HEAD
+[Development]: https://github.com/JustArion/Dawn.Common/compare/1.0.12...HEAD
+[1.0.12]: https://github.com/JustArion/Dawn.Common/compare/1.0.11...1.0.12
 [1.0.11]: https://github.com/JustArion/Dawn.Common/compare/1.0.10...1.0.11
 [1.0.10]: https://github.com/JustArion/Dawn.Common/compare/1.0.9...1.0.10
 [1.0.9]: https://github.com/JustArion/Dawn.Common/compare/1.0.8...1.0.9
