@@ -5,39 +5,30 @@ using System.Text.RegularExpressions;
 using global::Serilog.Core;
 using global::Serilog.Events;
 
-public partial class ClassNameEnricher : ILogEventEnricher
+public class ClassNameEnricher : ILogEventEnricher
 {
     public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
     {
-        var frame = new StackTrace()
-            .GetFrames().FirstOrDefault(x =>
+        var frames = new StackTrace().GetFrames();
+
+        foreach (var frame in frames)
+        {
+            var typeName = DiagnosticMethodInfo.Create(frame)?.DeclaringTypeName;
+
+            // DiagnosticMethodInfo.Create can return null in trimmed configurations.
+            if (string.IsNullOrEmpty(typeName) ||
+                typeName == typeof(ClassNameEnricher).FullName ||
+                typeName.StartsWith("Serilog.", StringComparison.Ordinal))
             {
-                var type = x.GetMethod()?.ReflectedType;
+                continue;
+            }
 
-                if (type == null)
-                {
-                    var decType = DiagnosticMethodInfo.Create(x)?.DeclaringTypeName;
-                    if (decType == null || decType == typeof(ClassNameEnricher).FullName)
-                        return false;
-
-                    return !decType.StartsWith("Serilog.");
-                }
-            
-                if (type == typeof(ClassNameEnricher))
-                    return false;
-
-                return !type.FullName!.StartsWith("Serilog.");
-            });
-        if (frame == null)
+            logEvent.AddPropertyIfAbsent(
+                propertyFactory.CreateProperty("Source", GetClassName(typeName)));
             return;
-        
-        var decTypeName = DiagnosticMethodInfo.Create(frame)?.DeclaringTypeName;
-
-        if (decTypeName == null)
-            return;
-
-        logEvent.AddPropertyIfAbsent(propertyFactory.CreateProperty("Source", GetClassName(decTypeName)));
+        }
     }
+
     
     private static string? GetClassName(string type)
     {
