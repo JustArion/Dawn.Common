@@ -5,14 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Development]
+- `StandardLaunchArgs` is more generic with constructor parameters passed to it
+    - From `string[]` to `IReadOnlyList<string>`
 
 ## [1.0.12] / 2026-12-27
 - Fix: Some argument values could be cut off if the argument name was used in the value
 - Moved `SingeInstanceApplication.Ensure` from `Dawn.Common.Windows.Desktop` to `Dawn.Common` making XPLAT compatible
 - Fix: `Process.ParentId` and `Process.FilePath` extensions had caching issues 
 - `ClassNameEnricher.Enrich` doesn't produce trim warnings anymore
-- `StandardLaunchArgs` is more generic with constructor parameters passed to it
-    - From `string[]` to `IReadOnlyList<string>`
 
 ## [1.0.11] / 2026-12-26
 - Added `NotNull` as an `IObservable<T>` extension
