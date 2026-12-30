@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Moved `SingeInstanceApplication.Ensure` from `Dawn.Common.Windows.Desktop` to `Dawn.Common` making XPLAT compatible
 - Fix: `Process.ParentId` and `Process.FilePath` extensions had caching issues 
 - `ClassNameEnricher.Enrich` doesn't produce trim warnings anymore
+- `StandardLaunchArgs` is more generic with constructor parameters passed to it
+    - From `string[]` to `IReadOnlyList<string>`
 
 ## [1.0.11] / 2026-12-26
 - Added `NotNull` as an `IObservable<T>` extension

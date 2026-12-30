@@ -2,9 +2,9 @@
 
 public record StandardLaunchArgs
 {
-    public StandardLaunchArgs(string[] args, bool checkEnv)
+    public StandardLaunchArgs(IReadOnlyList<string> args, bool checkEnv)
     {
-        Args = args;
+        RawArgs = args;
         CommandLine = string.Join(" ", args);
         CheckEnvironment = checkEnv;
         
@@ -21,8 +21,7 @@ public record StandardLaunchArgs
         HasProcessBinding = true;
     }
 
-    protected string[] Args { get; }
-    public IReadOnlyList<string> RawArgs => Args;
+    public IReadOnlyList<string> RawArgs { get; }
     public string CommandLine { get; init; }
     protected bool CheckEnvironment { get; }
     
@@ -45,10 +44,10 @@ public record StandardLaunchArgs
     
     // Methods
 
-    protected string ExtractArgumentValue(string key) => ExtractArgumentValue(key, Args, CheckEnvironment);
-    protected bool Contains(string key) => Contains(key, Args, CheckEnvironment);
+    protected string ExtractArgumentValue(string key) => ExtractArgumentValue(key, RawArgs, CheckEnvironment);
+    protected bool Contains(string key) => Contains(key, RawArgs, CheckEnvironment);
     
-    public static string ExtractArgumentValue(string argumentKey, string[] args, bool checkEnv = false)
+    public static string ExtractArgumentValue(string argumentKey, IReadOnlyList<string> args, bool checkEnv = false)
     {
         argumentKey = ToKebabCase(argumentKey);
         var prefix = $"--{argumentKey}=";
@@ -64,7 +63,7 @@ public record StandardLaunchArgs
         return keyValue.Length > 1 ? keyValue : string.Empty;
     }
 
-    public static bool Contains(string key, string[] cliArgs, bool checkEnv = false) => cliArgs.Contains($"--{key = ToKebabCase(key)}", StringComparer.InvariantCultureIgnoreCase) || (checkEnv && Environment.GetEnvironmentVariable(key) is not null);
+    public static bool Contains(string key, IReadOnlyList<string> cliArgs, bool checkEnv = false) => cliArgs.Contains($"--{key = ToKebabCase(key)}", StringComparer.InvariantCultureIgnoreCase) || (checkEnv && Environment.GetEnvironmentVariable(key) is not null);
 
     public static string ToKebabCase(string str) => str.ToLowerInvariant().Replace(' ', '-');
 }
