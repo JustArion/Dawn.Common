@@ -6,9 +6,9 @@ namespace Dawn.Common.Extensions;
 
 public static class IObservableEx
 {
-    extension<T>(IObservable<T?> observable)
+    extension<T>(IObservable<T> observable)
     {
-        public IDisposable SubscribeGuarded(Action<T?> onNext, Action<Exception>? onError = null)
+        public IDisposable SubscribeGuarded(Action<T> onNext, Action<Exception>? onError = null)
         {
             return Observable.Defer(() => observable)
                 .SelectMany(item => Observable.Defer(() =>
@@ -28,8 +28,8 @@ public static class IObservableEx
                 })
                 .Subscribe();
         }
-
-        public IDisposable SubscribeAsync(IScheduler scheduler, Func<T?, Task> action, Action<Exception>? onError = null) =>
+        
+        public IDisposable SubscribeAsync(IScheduler scheduler, Func<T, Task> action, Action<Exception>? onError = null) =>
             observable
                 .SelectMany(item => Observable.FromAsync(() => action(item))
                     .SubscribeOn(scheduler)
@@ -39,8 +39,8 @@ public static class IObservableEx
                         return Observable.Empty<Unit>();
                     }))
                 .Subscribe();
-
-        public IDisposable SubscribeAsync(Func<T?, Task> action, Action<Exception>? onError = null) =>
+        
+        public IDisposable SubscribeAsync(Func<T, Task> action, Action<Exception>? onError = null) =>
             observable
                 .SelectMany(item => Observable.FromAsync(() => action(item))
                     .SubscribeOn(TaskPoolScheduler.Default)
@@ -50,7 +50,9 @@ public static class IObservableEx
                         return Observable.Empty<Unit>();
                     }))
                 .Subscribe();
-
+    }
+    extension<T>(IObservable<T?> observable)
+    {
         public IObservable<T?> WhereSafe(Predicate<T?> predicate, Action<Exception>? onError = null) =>
             observable.SelectMany(item =>
                 Observable.Defer(() => predicate(item)

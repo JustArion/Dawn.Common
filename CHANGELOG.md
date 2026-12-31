@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Development]
 - `StandardLaunchArgs` is more generic with constructor parameters passed to it
     - From `string[]` to `IReadOnlyList<string>`
+- Split nullable & plain generic `IObservable` extensions
 
 ## [1.0.12] / 2026-12-27
 - Fix: Some argument values could be cut off if the argument name was used in the value
